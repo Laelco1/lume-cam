@@ -1,0 +1,150 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lume Cam</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#101313;color:#fafbf7;font:16px/1.5 "Segoe UI",system-ui;max-width:1280px;padding:4vw;--lime:#ccfa75}header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:36px}strong{font-size:23px;letter-spacing:-1px}strong:before{content:"";display:inline-block;background:var(--lime);border-radius:50%;width:16px;height:16px;margin-right:10px;box-shadow:inset 0 0 0 4px #101313,0 0 0 2px var(--lime)}small,#status,label,summary{font-size:14px;color:#bcc4bf}main{display:grid;grid-template-columns:minmax(0,1fr) 332px;gap:28px}section,aside{min-width:0}aside,article{background:#1b201f;padding:24px;border-radius:20px;border:1px solid #303633}h2{margin:0;font-size:21px;letter-spacing:-.6px}p,details{color:#bac1bd;font-size:15px}figure{background:#070909;position:relative;aspect-ratio:16/9;margin:0 0 14px;border-radius:18px;overflow:hidden}video{height:100%;width:100%;object-fit:contain;display:block}#empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#a2aaa6}#empty svg{margin:auto auto 14px;color:var(--lime)}footer{font:14px monospace;color:var(--lime);margin:18px 0 28px;flex-wrap:wrap}button,input,select{border:0;border-radius:10px;font:inherit;padding:13px;min-width:0}input,select{background:#0e1110;color:white;width:100%}input{font:14px monospace}button{background:var(--lime);color:#132211;font-weight:650;cursor:pointer}button:disabled{opacity:.55}#qr svg{width:100%;height:auto;display:block;background:white;border-radius:12px}summary{cursor:pointer}details{overflow-wrap:anywhere}b{color:var(--lime)}[hidden],body:not(.desk) .desktop,body:not(.phone) .mobile,.obs header,.obs footer,.obs #empty{display:none!important}
+.obs,.obs main,.obs section,.obs figure{max-width:none;width:100vw;height:100vh;margin:0;padding:0;display:block;background:transparent;border-radius:0}
+.phone{max-width:660px;padding:16px}.phone main{display:block}.phone header{margin-bottom:14px}.phone figure{height:32dvh;width:100%;aspect-ratio:auto}.phone footer{margin:12px 0}.phone label,.phone button{flex:1}.phone select{margin:5px 0 16px;font-size:16px}#flip{background:#29302e;color:white}#stop{background:#ffbbaa}#error{color:#ffc6b5}
+@media(max-width:860px){main{display:flex;flex-direction:column}aside{order:-1}#qr{max-width:240px;margin:auto}}
+</style>
+<body class="@ROLE">
+<div class="mobile" style="padding:16px;background:#deffb9;color:#182516;border-radius:12px;margin-bottom:12px">
+<b style="color:inherit">Lume · Câmera do iPhone</b>
+<div id="check">Página aberta. Inicializando controles…</div>
+<button style="background:#142719;color:white;margin-top:10px" id="openCam">Ativar câmera</button></div>
+<div class="desktop" style="margin-bottom:18px"><a style="color:#ccfa75" href="/pro">Abrir controle do app nativo · USB e Wi-Fi →</a>
+<p id="trace">Aguardando acesso do Safari…</p></div><header><strong>Lume Cam</strong><span id="status">Conectando…</span></header>
+<main><section>
+<figure><div id="screen"></div><div id="empty">
+<svg width="48" height="48" viewBox="0 0 48 48" stroke="currentColor" fill="none" stroke-width="2.5"><rect x="3" y="12" width="30" height="24" rx="6"/><path d="M33 21L45 14V34L33 27Z"/></svg>
+<span class="desktop">Aguardando o iPhone</span><span class="mobile">Câmera desligada</span></div></figure>
+<footer><span id="metrics">— × —</span><span id="rate">— fps</span></footer>
+<article class="desktop"><h2>Imagem no OBS</h2><p>Em Fontes, clique em <b>+ → Navegador</b>. Cole a URL e ajuste a largura e a altura para 1920 × 1080 ou 1080 × 1920 para vídeos verticais.</p>
+<div class="row"><input readonly id="url" aria-label="URL do OBS" value="http://127.0.0.1:8731/obs"><button id="copy">Copiar</button></div>
+<p>Para usar em chamadas, inicie a Câmera Virtual do OBS. Selecione o microfone no PC.</p></article>
+<div class="mobile"><div class="row">
+<label>Resolução<select id="size"><option value="1280">720p</option><option value="1920" selected>1080p</option><option value="3840">4K</option></select></label>
+<label>Quadros/s<select id="fps"><option>30</option><option>60</option></select></label></div>
+<div class="row"><button id="flip">Traseira ⇄</button><button id="start">Transmitir</button><button id="stop" hidden>Parar</button></div>
+<p id="error" role="alert"></p><p>Mantenha o Safari aberto e a tela ligada. A captura real aparece sob a imagem. O áudio fica no PC.</p></div>
+</section>
+<aside class="desktop"><h2>Conectar iPhone</h2><p>Na mesma rede do PC, leia o código com a câmera e abra no Safari.</p><div id="qr">@QR</div>
+<p>Permita o acesso à câmera e toque em <b>Transmitir</b>.</p>
+<details><summary>Aviso de certificado no Safari</summary><p>O servidor usa um certificado local temporário. Confira o endereço <b>@IP</b> e a impressão digital SHA-256 antes de aceitar uma exceção. Se não conseguir verificar, não prossiga.</p><code>@SHA</code></details>
+<p>Não mostre este código na live. Use a URL do OBS para exibir só o vídeo.</p><button style="background:#313b39;color:white" onclick="if(confirm('Encerrar o servidor e as conexões?'))fetch('/shutdown',{method:'POST',headers:{'X-Lume':'stop'}}).then(()=>document.body.textContent='Servidor encerrado.')">Encerrar servidor</button></aside></main>
+<script>
+const $=id=>document.getElementById(id),phone=document.body.className==='phone',video=document.createElement('video')
+video.playsInline=true;video.autoplay=true;video.muted=true;video.setAttribute('playsinline','');video.setAttribute('muted','')
+if(!phone)$('screen').replaceWith(video)
+const statusText=t=>$('status').textContent=t
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('url').value);$('copy').textContent='Copiado'}catch{$('url').select()}}
+let ws,stream,facing='environment',wake,previous
+const peers=new Map(),token=location.hash.slice(1)
+if(phone && token)history.replaceState(null,'',location.pathname)
+function send(to,type,extra={}){if(ws.readyState===1)ws.send(JSON.stringify({to,type,...extra}))}
+function drop(id){
+ const p=peers.get(id)
+ peers.delete(id);p?.close()
+ if(!phone){video.srcObject=null;$('empty').hidden=false;previous=null;$('metrics').textContent='— × —';$('rate').textContent='— fps';statusText('Aguardando câmera')}
+}
+function clearPeers(){for(const id of peers.keys())drop(id)}
+function peer(id){
+ drop(id)
+ const p=new RTCPeerConnection({iceServers:[]})
+ peers.set(id,p)
+ p.onicecandidate=e=>{if(e.candidate&&peers.get(id)===p)send(id,'ice',{candidate:e.candidate})}
+ p.ontrack=e=>{video.srcObject=new MediaStream([e.track]);video.play().catch(()=>{})}
+ p.onconnectionstatechange=()=>{
+ if(peers.get(id)!==p)return
+ if(p.connectionState==='connected'){statusText(phone?'Transmitindo':'Recebendo vídeo');$('empty').hidden=true}
+ if(p.connectionState==='failed'){drop(id);if(!phone)send(id,'ready');else send(id,'join')}
+ }
+ return p
+}
+async function offer(id){
+ if(!stream||peers.has(id))return
+ const p=peer(id),sender=p.addTrack(stream.getVideoTracks()[0],stream)
+ await p.setLocalDescription(await p.createOffer())
+ if(peers.get(id)!==p)return
+ send(id,'offer',{sdp:p.localDescription})
+ const params=sender.getParameters();params.degradationPreference='maintain-resolution'
+ if(params.encodings?.length){params.encodings[0].maxBitrate=Number($('size').value)===3840?45000000:18000000;await sender.setParameters(params).catch(()=>{})}
+}
+async function receive({data}){
+ const {src,type,sdp,candidate}=JSON.parse(data)
+ if(type==='busy'){retry=false;stop();statusText('Outro celular conectado');return}
+ if(type==='leave'||type==='stop'){drop(src);return}
+ if(phone){if(type==='ready'||type==='join')return offer(src)}
+ else{
+ if(type==='join'){send('camera','ready');return}
+ if(type==='offer'){
+ const p=peer(src)
+ await p.setRemoteDescription(sdp)
+ await p.setLocalDescription(await p.createAnswer())
+ send(src,'answer',{sdp:p.localDescription});return
+ }}
+ const p=peers.get(src)
+ if(type==='answer'&&phone)await p?.setRemoteDescription(sdp)
+ if(type==='ice')await p?.addIceCandidate(candidate)
+}
+let retry=true
+function connect(){
+ if(phone){
+ $('check').textContent=!window.isSecureContext||!navigator.mediaDevices?'O Safari bloqueou a câmera. Verifique o HTTPS.':'Toque em Ativar câmera e permita o acesso.'
+ }
+ ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/ws')
+ ws.onopen=()=>{if(phone){ws.send(token);$('check').textContent='PC conectado. Permita o uso da câmera.'}statusText(phone?'PC conectado':'Aguardando câmera')}
+ ws.onmessage=e=>{receive(e).catch(err=>{console.warn(err);statusText('Falha na conexão')})}
+ ws.onclose=e=>{clearPeers();if(!retry)return
+ if(phone&&e.code===1000){stop();statusText('Leia o QR novamente');return}
+ if(phone)$('check').textContent='Sem conexão com o PC. Verifique o certificado e a rede.';statusText('Reconectando…');setTimeout(connect,1800)}
+}
+if(document.body.className==='desk')setInterval(async()=>{
+ try{const d=await (await fetch('/control')).json();$('trace').textContent=d.trace}catch{}
+},2000)
+connect()
+async function keepAwake(){try{wake=await navigator.wakeLock?.request('screen')}catch{}}
+document.onvisibilitychange=()=>{if(stream&&!document.hidden)keepAwake()}
+function stop(){
+ for(const id of peers.keys())send(id,'stop')
+ clearPeers();stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null
+ if(phone){video.remove();$('openCam').hidden=false}wake?.release();$('empty').hidden=false;$('start').hidden=false;$('stop').hidden=true
+ $('metrics').textContent='— × —';$('rate').textContent='— fps';statusText('Câmera desligada')
+}
+async function start(){
+ stop();$('error').textContent=''
+ for(const el of document.querySelectorAll('button,select'))el.disabled=true
+ try{
+ const width=Number($('size').value)
+ stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{exact:facing},width:{ideal:width},height:{ideal:width*9/16},frameRate:{ideal:+$('fps').value,max:+$('fps').value}}})
+ if(!video.isConnected)$('empty').before(video)
+ video.srcObject=stream;await video.play()
+ $('openCam').hidden=true;$('check').textContent='Câmera ativa. Confira a imagem no PC.'
+ video.style.transform=facing==='user'?'scaleX(-1)':''
+ $('empty').hidden=true;$('start').hidden=true;$('stop').hidden=false
+ statusText('Câmera ligada');keepAwake()
+ // Receivers announce themselves periodically while idle.
+ }catch(e){stop();$('check').textContent='Falha na câmera · '+e.name;$('error').textContent='Não foi possível abrir a câmera. Confira o HTTPS e a permissão do Safari. '+e.name}
+ finally{for(const el of document.querySelectorAll('button,select'))el.disabled=false}
+}
+$('openCam').onclick=start;$('start').onclick=start;$('stop').onclick=stop
+$('flip').onclick=()=>{facing=facing==='user'?'environment':'user';$('flip').textContent=(facing==='user'?'Frontal':'Traseira')+' ⇄';if(stream)start()}
+$('size').onchange=$('fps').onchange=()=>{if(stream)start()}
+setInterval(async()=>{
+ if(phone){
+ if(!stream)return
+ const s=stream.getVideoTracks()[0].getSettings()
+ $('metrics').textContent=(video.videoWidth||s.width)+' × '+(video.videoHeight||s.height)
+ $('rate').textContent=Math.round(s.frameRate||0)+' fps';return
+ }
+ const p=peers.get('camera')
+ if(!p){send('camera','ready');return}
+ for(const s of (await p.getStats()).values()){
+ if(s.type!=='inbound-rtp'||!s.frameWidth)continue
+ $('metrics').textContent=s.frameWidth+' × '+s.frameHeight
+ if(previous){const dt=s.timestamp-previous.timestamp
+ $('rate').textContent=Math.round((s.framesDecoded-previous.framesDecoded)*1000/dt)+' fps · '+((s.bytesReceived-previous.bytesReceived)*.008/dt).toFixed(1)+' Mbps'}
+ previous=s
+ }
+},1000)
+</script></body></html>

@@ -1,0 +1,67 @@
+<!doctype html><html lang="pt-BR"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Lume • Estúdio</title>
+<style>
+*{box-sizing:border-box}body{background:#101414;color:#f4f6ef;max-width:1100px;margin:40px auto;padding:0 20px;font:16px/1.5 system-ui}h1{letter-spacing:-1.6px}main,.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:20px}.grid{grid-template-columns:1fr 1fr}article{background:#1e2524;border:1px solid #35403e;padding:22px;border-radius:18px;margin-bottom:16px}h2{margin:0 0 12px;font-size:20px}a,b,output{color:#ccfa75}p,label{color:#c8cfcc}button,textarea,select{background:#121615;color:white;border:0;border-radius:10px;padding:12px;font:inherit;width:100%}button{background:#ccfa75;color:#152415;cursor:pointer;font-weight:650;margin-top:10px}input{accent-color:#ccfa75}input[type=range]{width:100%}svg{display:block;background:white;width:100%;height:auto;border-radius:8px}summary{cursor:pointer}textarea{resize:vertical}button:disabled{opacity:.4}#msg{white-space:pre-wrap}@media(max-width:730px){main{display:block}}
+</style>
+<h1>Lume Community • Estúdio</h1>
+<article><b id="state">Buscando iPhone…</b><div id="msg"></div><div id="stats" aria-live="polite"></div><small id="diagnostic"></small></article>
+<main><section>
+<article><h2>Câmera nativa</h2>
+<div class="grid"><label>Lente<select id="lens"><option value="back">Principal 1×</option><option value="wide">Ultra-angular 0,5×</option><option value="front">Frontal</option></select></label>
+<label>Formato<select id="format"><option>1080p30</option><option>1080p60</option><option>2160p30</option><option>2160p60</option></select></label></div>
+<p><label><input type="checkbox" id="portrait" checked> Vídeo vertical</label></p>
+<div id="manual"></div>
+<button id="apply">Aplicar câmera</button>
+<p>O PC guarda o último ajuste aplicado para a próxima conexão USB. Se houver travamentos, use 1080p30.</p>
+<div class="grid"><button id="rec">Gravar no iPhone</button><button id="end">Finalizar gravação</button></div></article>
+<article><h2>Teleprompter</h2><textarea id="script" rows="5" placeholder="Cole seu roteiro de nutrição…" maxlength="2600"></textarea>
+<label>Velocidade <output id="speedValue">35</output> pt/s<input id="speed" type="range" min="10" max="100" value="35"></label>
+<div class="grid"><button id="play">Ler do início</button><button id="hide">Ocultar</button></div></article></section>
+<section><article><h2>USB direto</h2><p>Requer o app nativo instalado. Conecte o cabo de dados, desbloqueie o iPhone e ative USB no Lume. Use --usb no computador e toque em USB no iPhone.</p>
+<details><summary>Wi-Fi, Safari e transferência de IPA</summary><p>Leia este QR pela câmera do iOS com o app instalado. Não compartilhe o código.</p>@QR</details></article>
+<article><h2>OBS · Reels</h2><p>Use a fonte <b>Lume USB - Reels</b> em 1080 × 1920 a 30 fps. Para recriá-la, adicione um Navegador com essas dimensões.</p><b>http://127.0.0.1:8841/preview</b><p id="timing"></p><p>O tempo no PC vai da chegada do quadro ao retorno do navegador. Não inclui captura, cabo nem exibição física.</p></article></section></main>
+<script>
+const el=id=>document.getElementById(id)
+for(const [k,label,min,max,val] of [['iso','ISO',20,2000,100],['shutter','Obturador 1/s',30,500,60],['focus','Foco (%)',0,100,50],['kelvin','Temperatura (K)',3000,8000,5000]]){
+ el('manual').insertAdjacentHTML('beforeend','<label><input type=checkbox id="'+k+'On"> '+label+' · <output id="'+k+'Val">'+val+'</output><input type=range id="'+k+'" min="'+min+'" max="'+max+'" value="'+val+'"></label>')
+ el(k).oninput=()=>{el(k+'Val').textContent=el(k).value;el(k+'On').checked=true}
+}
+el('speed').oninput=()=>el('speedValue').textContent=el('speed').value
+let prev,config=''
+async function update(cmd){
+ try{
+ const r=await fetch('/control',cmd?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cmd)}:{})
+ if(!r.ok)throw Error()
+ const d=await r.json()
+ const now=performance.now(), changed=JSON.stringify(d.settings)
+ if(d.settings&&config!==changed){
+  config=changed
+  const s=d.settings
+  el('lens').value=s.lens;el('format').value=s.format;el('portrait').checked=s.portrait
+  for(const k of ['iso','shutter','focus','kelvin']){
+   el(k+'On').checked=k in s
+   if(k in s){el(k).value=s[k];el(k+'Val').textContent=s[k]}
+  }
+ }
+ el('state').textContent=d.mode?(d.mode+(d.live?' • Câmera ativa':' • Aguardando vídeo')):(d.usb_detected?'Cabo detectado • Abra o Lume e toque em USB':'Aguardando conexão')
+ el('msg').textContent=[d.info,d.notice].filter(Boolean).join('\n')
+ if(!d.live){el('stats').textContent='';prev=null}
+ else if(!prev||now-prev.time>900){
+  const fps=k=>Math.round((d[k]-prev[k])*1000/(now-prev.time))
+  const speed=prev&&prev.sessions===d.sessions&&d.frames>=prev.frames?' • Entrada '+fps('frames')+' fps'+(d.preview_clients===1?' • Prévia '+fps('drawn')+' fps':''):''
+  el('stats').textContent=(d.capture?d.capture.join(' × '):'Sem prévia')+speed
+  prev={...d,time:now}
+ }
+ el('diagnostic').textContent=d.mode==='USB'?'Pausas acima de 250 ms nesta conexão: '+d.pauses+' · Reinícios do decodificador: '+d.resets:''
+ el('timing').textContent=d.live&&d.preview_clients&&d.pc_ms!=null?'Tempo no PC · '+d.pc_ms+' ms':'Aguardando prévia'
+
+ document.querySelectorAll('button').forEach(b=>b.disabled=!d.mode)
+ }catch{el('state').textContent='Sem conexão com o receptor';prev=null;for(const id of ['stats','msg','diagnostic','timing'])el(id).textContent=''}
+}
+el('apply').onclick=()=>{
+ const cmd={action:'apply',lens:el('lens').value,format:el('format').value,portrait:el('portrait').checked}
+ for(const k of ['iso','shutter','focus','kelvin'])if(el(k+'On').checked)cmd[k]=+el(k).value
+ update(cmd)
+}
+for(const action of ['rec','end','play','hide'])el(action).onclick=()=>update({action,text:el('script').value,speed:+el('speed').value})
+update();setInterval(()=>update(),1500)
+</script></html>

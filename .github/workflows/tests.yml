@@ -1,0 +1,25 @@
+name: Testes locais
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  video:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: |
+          python test_local.py
+          python test_diagnostico.py
+          python test_preview.py
+          python test_wifi.py
+          python test_bridge.py
+          python test_cam.py

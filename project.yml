@@ -1,0 +1,45 @@
+name: Lume
+options:
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  Lume:
+    type: application
+    platform: iOS
+    sources:
+      - path: ios
+        includes:
+          - "*.swift"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.example.lumecam.community
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        MARKETING_VERSION: "1.1"
+        CURRENT_PROJECT_VERSION: "2"
+    info:
+      path: ios/Info.plist
+      properties:
+        CFBundleDisplayName: Lume Community
+        CFBundleShortVersionString: "1.1"
+        CFBundleVersion: "2"
+        NSCameraUsageDescription: Captura vídeo para o OBS e gravação local.
+        NSLocalNetworkUsageDescription: Conecta a câmera ao seu PC na rede local.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        CFBundleURLTypes:
+          - CFBundleURLName: org.example.lumecam.community
+            CFBundleURLSchemes: [lumecommunity]
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeRight
+          - UIInterfaceOrientationLandscapeLeft
+schemes:
+  Lume:
+    build:
+      targets:
+        Lume: all

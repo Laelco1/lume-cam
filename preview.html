@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><style>*{margin:0}canvas{display:block;width:100vw;height:100vh;object-fit:contain}</style><canvas></canvas>
+<script>
+const c=document.querySelector('canvas'),ctx=c.getContext('2d',{alpha:false,desynchronized:true})
+function openStream(){
+ const ws=new WebSocket('ws://'+location.host+'/frames')
+ ws.binaryType='arraybuffer'
+ ws.onopen=()=>ws.send('next')
+ ws.onclose=()=>{ctx.clearRect(0,0,c.width,c.height);setTimeout(openStream,1000)}
+ ws.onmessage=({data})=>{
+  if(typeof data==='string'){ctx.clearRect(0,0,c.width,c.height);ws.send('next');return}
+  const [w,h,y,u,v,a,b]=new Uint32Array(data,0,8)
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  const frame=new VideoFrame(new Uint8Array(data,32),{format:'I420',codedWidth:w,codedHeight:h,
+   colorSpace:{matrix:'bt709',primaries:'bt709',transfer:'bt709',fullRange:false},
+   timestamp:Math.round(performance.now()*1000),layout:[{offset:0,stride:y},{offset:a,stride:u},{offset:a+b,stride:v}]})
+  ctx.drawImage(frame,0,0)
+  frame.close()
+  ws.send('next')
+ }
+}
+openStream()
+</script>
