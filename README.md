@@ -2,7 +2,7 @@
 
 Use o iPhone como câmera no OBS Studio para Windows. Grave um Reel em pé, acompanhe o roteiro na tela do celular e ajuste a imagem pelo PC.
 
-**English** · Open-source iPhone camera for OBS on Windows. USB streaming, optional local Wi-Fi, a browser fallback, teleprompter and on-device recording. No hosted backend.
+[**English setup guide**](README.en.md) · Open-source iPhone camera for OBS on Windows. USB streaming, optional local Wi-Fi, a browser fallback, teleprompter and on-device recording. No hosted backend.
 
 ## Baixe a versão pronta
 
