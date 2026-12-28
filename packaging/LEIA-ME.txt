@@ -1,0 +1,22 @@
+LUME CAM COMMUNITY 1.1 | Windows x64
+Extraia o ZIP inteiro em uma pasta onde você possa gravar arquivos.
+Na primeira abertura, conecte o PC à internet para baixar as dependências do PyPI.
+O Lume confere os hashes das bibliotecas e as instala apenas na pasta vendor.
+
+USB
+1. Instale o OBS Studio e o suporte USB da Apple para Windows.
+2. Assine e instale Lume-Community.ipa com sua conta em um assinador compatível.
+3. Conecte o iPhone por cabo. Abra a câmera no Lume Community e toque em USB.
+4. Abra Lume USB.cmd e mantenha a janela aberta.
+5. Em Ferramentas > Scripts no OBS, adicione lume-obs.lua e crie a cena USB.
+   Use tela e saída de 1080 x 1920 a 30 fps. Configure o áudio no OBS.
+
+REDE OPCIONAL
+Abra Lume Wi-Fi.cmd e informe o IPv4 privado do PC na rede de confiança.
+Leia o QR do painel Pro com o iPhone e confirme o PC. Para usar sem instalar
+o IPA, escolha o QR do Safari e a cena Safari. Não compartilhe os códigos.
+
+O painel http://127.0.0.1:8841/pro só funciona neste computador.
+Diagnostico.cmd mede o desempenho com a câmera nativa ativa.
+Encerre a gravação e pressione Ctrl+C no terminal para parar.
+Para remover o receptor, feche-o e exclua a pasta extraída.

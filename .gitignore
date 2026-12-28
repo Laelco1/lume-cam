@@ -27,3 +27,4 @@ ios/Info.plist
 OBS-Lume/
 Gravacoes/
 .ruff_cache/
+dist/
